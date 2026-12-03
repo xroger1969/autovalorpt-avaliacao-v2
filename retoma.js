@@ -43,6 +43,16 @@ function validSection(section) {
   for (const field of section.querySelectorAll('input:not([type=file]), textarea, select')) {
     if (field.type !== 'number') field.value = field.value.trim();
     field.setCustomValidity('');
+    if (field.name === 'km' && field.value) {
+      const km = field.value.replace(/[\u00a0\u202f]/g, ' ');
+      const digits = km.replace(/[ .]/g, '');
+      const valid = /^\d+$/.test(km) || /^\d{1,3}([ .])\d{3}(?:\1\d{3})?$/.test(km);
+      if (valid && Number(digits) <= 9999999) {
+        field.value = String(Number(digits));
+      } else {
+        field.setCustomValidity('Indica os quilómetros sem casas decimais. Por exemplo, 85000, 85 000 ou 85.000.');
+      }
+    }
     if (field.name === 'contacto' && field.value) {
       const digits = field.value.replace(/[\s()+.\-]/g, '');
       if (!/^\d{7,15}$/.test(digits)) field.setCustomValidity('Indica um número de telefone válido, com indicativo se necessário.');
